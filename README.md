@@ -2,7 +2,7 @@
 
 基于 [fxfall/ZWRT](https://github.com/fxfall/ZWRT)（ImmortalWrt `25.12-SNAPSHOT` + **Linux 7.3** + **ZFP V4.0 全栈硬件加速**），面向 **中国移动 ZTE ZXHN F7005MV3（HW V3.0，`vid=5`，ZX279133，256 MiB SPI-NAND，无 Wi-Fi 光猫）** 打造的**免拆机纯 Telnet 自动化全分区备份 + 两阶段安全刷机套件**，统一内置 **高大全版（不含 iStore）** 预编译固件与阶段 1 过渡 `initramfs.itb`。
 
-> 📦 **固件更新位置**：新固件在 **[ZWRT-Mod 的 Releases](https://github.com/vhu231/ZWRT-Mod/releases)** 发布（源码也在那里），并同步到本仓库的 [Releases](https://github.com/vhu231/ZWRT-F7005MV3/releases) 和 [`firmware/`](firmware) 目录，两边是同一份文件。`firmware/` 里现在是 [`v2026.12.22-9b4cc0b9ba`](https://github.com/vhu231/ZWRT-F7005MV3/releases/tag/v2026.12.22-9b4cc0b9ba)（Linux 7.3.10），更新内容和升级注意事项见它的 Release 说明，实测情况见[下文](#3-当前版本实测情况)。
+> 📦 **固件更新位置**：新固件在 **[ZWRT-Mod 的 Releases](https://github.com/vhu231/ZWRT-Mod/releases)** 发布（源码也在那里），并同步到本仓库的 [Releases](https://github.com/vhu231/ZWRT-F7005MV3/releases) 和 [`firmware/`](firmware) 目录，两边是同一份文件。`firmware/` 里现在是 [`v2026.12.22-9b4cc0b9ba`](https://github.com/vhu231/ZWRT-F7005MV3/releases/tag/v2026.12.22-9b4cc0b9ba)（Linux 7.3.10），更新内容和升级注意事项见[更新日志](changelog/v2026.12.22-9b4cc0b9ba.md)（所有版本在 [`changelog/`](changelog)），实测情况见[下文](#3-当前版本实测情况)。
 
 > ⚠️ **仅限中国移动 ZTE ZXHN F7005MV3（`vid=5`，原厂 `kernel1/2` 各 40 MiB，ZWRT `kernel @ 0x00700000` + `ubi @ 0x01700000`）使用！严禁跨机型（如 G7615AV5 / F7005TV3）刷写！**
 
