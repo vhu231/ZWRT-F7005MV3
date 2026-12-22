@@ -29,7 +29,7 @@ F7005MV3 仅保留开头 7 MiB 原厂只读区（`u-boot` 3M / `others` 2M / `pa
 - **ZWRT 专属插件**：`luci-app-zte-pon`、`luci-app-zte-sqm`、`luci-app-zte-iptv`（含单线复用一键预设）、`luci-app-prism`、`luci-app-flowproxy`、`luci-app-fwupdate`、`luci-app-zte-audit`（NPU 行为审计）、`luci-app-lumen`（轻量网关）。本机没有 Wi-Fi，固件不含 Mesh 和 FTTR 主光猫功能
 - **实用管理与远程服务**：`luci-app-cpufreq`（CPU 调频）、`luci-app-ramfree`（一键释放内存）、`luci-app-openvpn-server`（`openvpn-openssl` + `openvpn-easy-rsa`，直通 ZWRT `kmod-npu-tun` NPU XDP 硬件加速 TUN + `kmod-crypto-chacha20poly1305`）、`luci-app-diskman`、`luci-app-samba4`、`luci-app-cifs-mount`、`luci-app-vsftpd`（FTP 共享）、`luci-app-filetransfer`、`luci-app-vlmcsd`（KMS 激活）、`luci-app-ttyd`、`luci-app-ddns`、`luci-app-upnp`、`luci-app-wol`
 - **双 USB 存储与工具**：USB 3.0 + USB 2.0 驱动、`ext4` / `exFAT` / `NTFS3` / `FAT` / `CIFS`、`automount` 自动挂载 + `autosamba` 自动共享、`bash` / `unzip` / `coreutils-timeout` / `curl` / `htop` / `iperf3` / `nano` / `ss` / `lsblk` / `blkid` / `openssh-sftp-server`
-- **首启系统与防火墙调优**（`files/etc/uci-defaults/95-zwrt-f7005mv3-tuning` + `nftables`）：
+- **首启系统与防火墙调优**（`files/etc/uci-defaults/95-zwrt-f7005mv3-tuning` + `nftables`，只在全新首次启动时设置一次，保留配置升级不改动已有设置）：
   - **ZRAM 算法锁定 `lzo-rle`**：避免 `/etc/init.d/zram` 回退为旧版 `lzo`（Linux 7.3 内核自动按双核 A53 分配每核压缩流）；
   - **LAN 组播 `notrack` 免连接跟踪**：对 `br-lan` 上的高频泛洪 SSDP（`239.255.255.250:1900`）、Windows WSD（`239.255.255.250:3702` / `ff02::c:3702`）及 mDNS（`224.0.0.251:5353` / `ff02::fb:5353`）免除连接跟踪，避免污染 `nf_conntrack` 与 NPU `fnoffload` ZCAM 表，且不影响 WAN 侧 IPTV 组播；
   - **国内高可用 NTP + 局域网 `UDP/123` 透明校准**：启用本机 NTP 服务端并将 LAN 内设备的 `UDP/123` 请求透明重定向至本机；
