@@ -1,8 +1,8 @@
 # ZWRT-F7005MV3 — ZTE ZXHN F7005MV3 免拆一键备份与 ZWRT 刷机工具包
 
-基于 [fxfall/ZWRT](https://github.com/fxfall/ZWRT)（ImmortalWrt `25.12-SNAPSHOT` + **Linux 7.3.9** + **ZFP V4.0 全栈硬件加速**），面向 **中国移动 ZTE ZXHN F7005MV3（HW V3.0，`vid=5`，ZX279133，256 MiB SPI-NAND，无 Wi-Fi 光猫）** 打造的**免拆机纯 Telnet 自动化全分区备份 + 两阶段安全刷机套件**，统一内置 **高大全版（不含 iStore）** 预编译固件与阶段 1 过渡 `initramfs.itb`。
+基于 [fxfall/ZWRT](https://github.com/fxfall/ZWRT)（ImmortalWrt `25.12-SNAPSHOT` + **Linux 7.3** + **ZFP V4.0 全栈硬件加速**），面向 **中国移动 ZTE ZXHN F7005MV3（HW V3.0，`vid=5`，ZX279133，256 MiB SPI-NAND，无 Wi-Fi 光猫）** 打造的**免拆机纯 Telnet 自动化全分区备份 + 两阶段安全刷机套件**，统一内置 **高大全版（不含 iStore）** 预编译固件与阶段 1 过渡 `initramfs.itb`。
 
-> 📦 **固件更新位置**：新固件在 **[ZWRT-Mod 的 Releases](https://github.com/vhu231/ZWRT-Mod/releases)** 发布（源码也在那里），并同步到本仓库的 [Releases](https://github.com/vhu231/ZWRT-F7005MV3/releases) 和 [`firmware/`](firmware) 目录。`v2026.12.18` 起的固件由 ZWRT-Mod 编译，比上游多了同一 PON 口下的 ONU 列表和从 OLT 自动校时。
+> 📦 **固件更新位置**：新固件在 **[ZWRT-Mod 的 Releases](https://github.com/vhu231/ZWRT-Mod/releases)** 发布（源码也在那里），并同步到本仓库的 [Releases](https://github.com/vhu231/ZWRT-F7005MV3/releases) 和 [`firmware/`](firmware) 目录，两边是同一份文件。`firmware/` 里现在是 [`v2026.12.22-9b4cc0b9ba`](https://github.com/vhu231/ZWRT-F7005MV3/releases/tag/v2026.12.22-9b4cc0b9ba)（Linux 7.3.10），更新内容和升级注意事项见它的 Release 说明，实测情况见[下文](#3-当前版本实测情况)。
 
 > ⚠️ **仅限中国移动 ZTE ZXHN F7005MV3（`vid=5`，原厂 `kernel1/2` 各 40 MiB，ZWRT `kernel @ 0x00700000` + `ubi @ 0x01700000`）使用！严禁跨机型（如 G7615AV5 / F7005TV3）刷写！**
 
@@ -26,7 +26,7 @@ F7005MV3 仅保留开头 7 MiB 原厂只读区（`u-boot` 3M / `others` 2M / `pa
 
 - **底层与光口**：NPU ZFP V4.0 线速硬件转发、原生 10G XG-PON / GPON / 10G-EPON（`GN28L96`/`GN28L97` 校准）、1× 2.5G (`RTL8221B`) + 3× 1G、NPU Smart SQM v5、BTTL SEC 硬件加密、**SquashFS 1 MiB XZ 大块字典压缩**（节省约 8%~12% 闪存占用）、ZRAM 内存压缩、TCP BBR
 - **主题与界面**：`luci-theme-argon` + `luci-i18n-argon-config-zh-cn` + `luci-theme-design`（含内置明暗模式配置）
-- **ZWRT 专属插件与有线 Mesh 主控**：`luci-app-zte-pon`、`luci-app-zte-sqm`、`luci-app-zte-iptv`（含单线复用一键预设）、`zte-meshd` + `luci-app-zte-mesh`（可作有线主路由纳管下游 ZWRT 无线子路由组成 EasyMesh）、`luci-app-prism`、`luci-app-flowproxy`、`luci-app-fwupdate`、`luci-app-zte-audit`（NPU 行为审计）、`luci-app-lumen`（轻量网关）
+- **ZWRT 专属插件**：`luci-app-zte-pon`、`luci-app-zte-sqm`、`luci-app-zte-iptv`（含单线复用一键预设）、`luci-app-prism`、`luci-app-flowproxy`、`luci-app-fwupdate`、`luci-app-zte-audit`（NPU 行为审计）、`luci-app-lumen`（轻量网关）。本机没有 Wi-Fi，固件不含 Mesh 和 FTTR 主光猫功能
 - **实用管理与远程服务**：`luci-app-cpufreq`（CPU 调频）、`luci-app-ramfree`（一键释放内存）、`luci-app-openvpn-server`（`openvpn-openssl` + `openvpn-easy-rsa`，直通 ZWRT `kmod-npu-tun` NPU XDP 硬件加速 TUN + `kmod-crypto-chacha20poly1305`）、`luci-app-diskman`、`luci-app-samba4`、`luci-app-cifs-mount`、`luci-app-vsftpd`（FTP 共享）、`luci-app-filetransfer`、`luci-app-vlmcsd`（KMS 激活）、`luci-app-ttyd`、`luci-app-ddns`、`luci-app-upnp`、`luci-app-wol`
 - **双 USB 存储与工具**：USB 3.0 + USB 2.0 驱动、`ext4` / `exFAT` / `NTFS3` / `FAT` / `CIFS`、`automount` 自动挂载 + `autosamba` 自动共享、`bash` / `unzip` / `coreutils-timeout` / `curl` / `htop` / `iperf3` / `nano` / `ss` / `lsblk` / `blkid` / `openssh-sftp-server`
 - **首启系统与防火墙调优**（`files/etc/uci-defaults/95-zwrt-f7005mv3-tuning` + `nftables`）：
@@ -34,6 +34,20 @@ F7005MV3 仅保留开头 7 MiB 原厂只读区（`u-boot` 3M / `others` 2M / `pa
   - **LAN 组播 `notrack` 免连接跟踪**：对 `br-lan` 上的高频泛洪 SSDP（`239.255.255.250:1900`）、Windows WSD（`239.255.255.250:3702` / `ff02::c:3702`）及 mDNS（`224.0.0.251:5353` / `ff02::fb:5353`）免除连接跟踪，避免污染 `nf_conntrack` 与 NPU `fnoffload` ZCAM 表，且不影响 WAN 侧 IPTV 组播；
   - **国内高可用 NTP + 局域网 `UDP/123` 透明校准**：启用本机 NTP 服务端并将 LAN 内设备的 `UDP/123` 请求透明重定向至本机；
   - **安全组件更新**：`busybox 1.38.0` / `dropbear 2026.95` / `procd 2026-06-17` / `ppp 2.5.3` / `ethtool 7.1`。
+
+### 3. 当前版本实测情况
+
+`v2026.12.22-9b4cc0b9ba`，在接华为 XG-PON OLT 的 F7005MV3 上测试：
+
+| 项目 | 结果 |
+| :--- | :--- |
+| 保留配置在线升级 | 通过，配置不变，没有内核告警 |
+| O5 注册和业务流 | 通过 |
+| 升级后第一次开机恢复业务 | 44 秒（上一版 110 秒，修复了 OLT 要求重启时光猫只应答、不执行的问题） |
+| 光功率、同一 PON 口的 ONU 列表、OLT 校时 | 通过 |
+| VLAN 桥接走硬件转发 | 通过，收发方向的硬件计数都在增加；没有测速 |
+| 不保留配置升级、用本版的过渡 `initramfs` 免拆刷机 | **未验证** |
+| GPON、XGS-PON、EPON，其他厂家的 OLT，吞吐 | **本版未验证** |
 
 ---
 
@@ -114,6 +128,8 @@ netsh interface ip set address "以太网 2" static 192.168.1.100 255.255.255.0 
   ```
 - **仅备份全分区不刷机**：双击运行 `仅备份全分区_F7005MV3.bat`。
 - **已有 `bootweb` 或已刷 ZWRT 的 F7005MV3 升级**：无需跑本一键脚本，直接把 `firmware\zwrt-zte-zx279133-zte_f7005mv3-squashfs-sysupgrade.bin` 上传到 LuCI「系统 → 备份与升级」或 `bootweb` 页面刷写即可。
+  - 从 `v2026.12.18-116744a71e` 或更早的版本升级时，建议不保留配置，升级后重新设置；升级前先记下 PON 页面里的 SN、LOID 和密码，并备份配置。
+  - 新版的 PON 发光总开关默认是**开**：不保留配置升级后，先拔掉光纤，核对 SN 和 PON 模式后再接上。
 - **在 WSL 从源码复现编译**（Debian / Ubuntu 均可）：
   ```powershell
   wsl -u root -- bash scripts/wsl_build_f7005mv3.sh        # 编译阶段 1 过渡 initramfs.itb → firmware\

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build ZWRT for ZTE ZXHN F7005MV3 from source: Full edition (no iStore, SquashFS 1M, Mesh + tuning).
+# Build ZWRT for ZTE ZXHN F7005MV3 from source: Full edition (no iStore, SquashFS 1M + tuning).
 # Only sysupgrade.bin is built; Stage 1 flashing uses the transit initramfs.itb.
 #
 # Usage (PowerShell, in the folder where you cloned this repo):
@@ -64,7 +64,7 @@ EOF
   ./scripts/feeds update -i luci
   ./scripts/feeds install -a
 
-  echo "[*] Configuring zte_f7005mv3 Full (no iStore, SquashFS 1024K, EasyMesh controller + extra apps)"
+  echo "[*] Configuring zte_f7005mv3 Full (no iStore, SquashFS 1024K + extra apps)"
   cat > .config <<'EOF'
 CONFIG_TARGET_zte=y
 CONFIG_TARGET_zte_zx279133=y

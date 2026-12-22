@@ -4,7 +4,9 @@
 *.bat text eol=crlf
 *.cmd text eol=crlf
 
-# Shell scripts and OpenWrt rootfs overlay files must stay LF.
+# Shell scripts, OpenWrt rootfs overlay files and checksum/manifest files must stay LF.
 *.sh text eol=lf
 *.nft text eol=lf
 files/** text eol=lf
+*.manifest text eol=lf
+sha256sums text eol=lf
