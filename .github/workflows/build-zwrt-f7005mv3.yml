@@ -336,10 +336,10 @@ jobs:
           ## ZWRT for ZTE ZXHN F7005MV3 (${TAG})
 
           - **源码**：\`vhu231/ZWRT-Mod@next\` (\`${UPSTREAM_SHA}\`: ${UPSTREAM_MSG})
-          - **构建模式**：高大全版（不含 iStore，启用 SquashFS 1M 块压缩 + 首启系统调优 + EasyMesh 有线主控）+ 阶段 1 过渡 \`initramfs.itb\`
+          - **构建模式**：高大全版（不含 iStore，启用 SquashFS 1M 块压缩 + 首启系统调优）+ 阶段 1 过渡 \`initramfs.itb\`
 
           ### 资产清单
-          - \`zwrt-f7005mv3-full-squashfs-sysupgrade.bin\` — **高大全版**（含 Argon/Design、ZWRT EasyMesh、IPTV、Prism、FlowProxy、NPU 行为审计、Lumen、CPUFreq、Ramfree、OpenVPN Server、Diskman、Samba4、CIFS、VSFTPD、FileTransfer、VLMCSD、TTYD、DDNS、UPnP、WOL、USB 自动挂载与共享、ZRAM \`lzo-rle\`、LAN 组播 NOTRACK、局域网透明 NTP；不含 iStore）
+          - \`zwrt-f7005mv3-full-squashfs-sysupgrade.bin\` — **高大全版**（含 Argon/Design、IPTV、Prism、FlowProxy、NPU 行为审计、Lumen、CPUFreq、Ramfree、OpenVPN Server、Diskman、Samba4、CIFS、VSFTPD、FileTransfer、VLMCSD、TTYD、DDNS、UPnP、WOL、USB 自动挂载与共享、ZRAM \`lzo-rle\`、LAN 组播 NOTRACK、局域网透明 NTP；不含 iStore）
           - \`zwrt-f7005mv3-transit-initramfs.itb\` — 阶段 1 过渡 / 救砖内存镜像
           - \`zteOnu-v3-windows-amd64.exe\` / \`mtd_flash_aarch64\` / \`bootweb-f7005.img\` / \`SHA256SUMS.txt\`
           EOF
