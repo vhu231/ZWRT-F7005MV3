@@ -127,6 +127,7 @@ jobs:
           CONFIG_CCACHE=y
           EOF
           make defconfig
+          python3 scripts/zwrt-security-check.py --report tmp/security-check.txt
           make download -j"$(nproc)"
           (set +o pipefail; yes "" | make -j"$(nproc)") || make -j"$(nproc)" < /dev/null
 
@@ -136,8 +137,6 @@ jobs:
       - name: Build Stage 2 - Full edition (no iStore, SquashFS 1M, Mesh + tuning)
         run: |
           cd zwrt
-
-          bash ../toolkit/scripts/apply_upstream_cve_updates.sh .
 
           python3 - <<'PY'
           from pathlib import Path
@@ -277,6 +276,7 @@ jobs:
           EOF
 
           make defconfig
+          python3 scripts/zwrt-security-check.py --report tmp/security-check.txt
           make download -j"$(nproc)"
           (set +o pipefail; yes "" | make -j"$(nproc)") || make -j"$(nproc)" < /dev/null
 

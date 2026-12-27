@@ -12,9 +12,6 @@ set -euo pipefail
 build_full() {
   cd "$BUILD_DIR"
 
-  echo "[*] Applying upstream CVE package updates (busybox 1.38.0, procd 2026-06-17, ppp 2.5.3, ethtool 7.1)"
-  bash "$REPO_DIR/scripts/apply_upstream_cve_updates.sh" "$BUILD_DIR"
-
   echo "[*] Ensuring Linux 7.3.x kmod-fs-netfs / kmod-fs-cifs packaging"
   python3 - <<'PY'
 from pathlib import Path
@@ -62,6 +59,8 @@ EOF
   rm -f bin/packages/*/luci/luci-app-openvpn-server*.apk bin/packages/*/luci/luci-i18n-openvpn-server*.apk
 
   ./scripts/feeds update -i luci
+  # Links of an older run would shadow the packages that moved into the core tree
+  rm -rf package/feeds
   ./scripts/feeds install -a
 
   echo "[*] Configuring zte_f7005mv3 Full (no iStore, SquashFS 1024K + extra apps)"
@@ -164,6 +163,7 @@ CONFIG_PACKAGE_lsblk=y
 CONFIG_PACKAGE_blkid=y
 EOF
   make defconfig
+  zwrt_security_check
   rm -f "$ZWRT_OUT_SUBDIR"/*f7005mv3*
 
   echo "[*] Downloading sources & building (-j$JOBS)"
