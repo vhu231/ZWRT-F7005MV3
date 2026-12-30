@@ -22,7 +22,17 @@ F7005MV3 仅保留开头 7 MiB 原厂只读区（`u-boot` 3M / `others` 2M / `pa
 | `mtd3` | `kernel` | `0x00700000` | `16 MiB` | 读写 | ZWRT FIT 内核（含内置 DTB） |
 | `mtd4` | `ubi` | `0x01700000` | `233 MiB` | 读写 (UBI) | `ubi0:rootfs` + `ubi0:rootfs_data`（`/overlay` 剩余 **170~190 MiB**） |
 
-### 2. 固件内置特性与深度调优
+### 2. 选择固件版本
+
+**Lite（桥接精简版，待实机验证）** 适合把光口业务桥接到 LAN、由下级路由器拨号的场景。保留 PON 管理、D-13 硬件光桥、ZFP 转发、LuCI、SSH、防火墙、网络设置、`sysupgrade` 和在线更新。桥接端口、VLAN 和光口参数仍需按实际线路配置。硬件转发是否生效取决于线路和桥接配置。
+
+Lite 不带 NAS、USB 存储、FTP、OpenVPN、Prism、FlowProxy、Lumen、行为审计、DDNS、UPnP、SQM 管理服务及对应页面。WireGuard 命令行工具和 LuCI 协议页也已移除。硬件卸载驱动 `kmod-zte-fnoffload` 依赖 `kmod-wireguard`，因此保留这个内核模块。Lite 使用 Bootstrap 主题，不加载 Full 的首启调优脚本。
+
+一键刷机仍使用 Full。已运行 ZWRT 的机器可在 LuCI「系统 → 备份与升级」手动选择同机型的 Lite 镜像。切换 Full 和 Lite 前请备份配置，单独记下 PON 参数，切换时取消「保留配置」。在线更新只查找同版本类型的镜像。下方实测结果仅适用于表中指明的 Full 版本。
+
+Lite 测试版只在 [Releases](https://github.com/vhu231/ZWRT-F7005MV3/releases) 提供，`firmware/` 和一键刷机工具仍使用正式版 Full。首次切到 Lite 需要手动选择镜像。后续若要在更新页看到 Lite 测试版，请开启「包含测试版」。
+
+**Full（完整版）**
 
 - **底层与光口**：NPU ZFP V4.0 线速硬件转发、原生 10G XG-PON / GPON / 10G-EPON（`GN28L96`/`GN28L97` 校准）、1× 2.5G (`RTL8221B`) + 3× 1G、NPU Smart SQM v5、BTTL SEC 硬件加密、**SquashFS 1 MiB XZ 大块字典压缩**（节省约 8%~12% 闪存占用）、ZRAM 内存压缩、TCP BBR
 - **主题与界面**：`luci-theme-argon` + `luci-i18n-argon-config-zh-cn` + `luci-theme-design`（含内置明暗模式配置）
@@ -33,7 +43,8 @@ F7005MV3 仅保留开头 7 MiB 原厂只读区（`u-boot` 3M / `others` 2M / `pa
   - **ZRAM 算法锁定 `lzo-rle`**：避免 `/etc/init.d/zram` 回退为旧版 `lzo`（Linux 7.3 内核自动按双核 A53 分配每核压缩流）；
   - **LAN 组播 `notrack` 免连接跟踪**：对 `br-lan` 上的高频泛洪 SSDP（`239.255.255.250:1900`）、Windows WSD（`239.255.255.250:3702` / `ff02::c:3702`）及 mDNS（`224.0.0.251:5353` / `ff02::fb:5353`）免除连接跟踪，避免污染 `nf_conntrack` 与 NPU `fnoffload` ZCAM 表，且不影响 WAN 侧 IPTV 组播；
   - **国内高可用 NTP + 局域网 `UDP/123` 透明校准**：启用本机 NTP 服务端并将 LAN 内设备的 `UDP/123` 请求透明重定向至本机；
-  - **安全更新**：以后每次编译都直接用 ZWRT-Mod 里打过安全补丁的软件包，并先检查已知漏洞，有没处理的就停止编译。**当前发布的 `v2026.12.22-9b4cc0b9ba` 早于这项改动**，里面的 `busybox`、`ppp`、`samba4` 等还是旧版本，缺少一些安全补丁。
+
+Full 与 Lite 都使用 ZWRT-Mod 的软件包和编译前安全检查，发现未处理的已知漏洞会停止编译。**当前发布的 `v2026.12.22-9b4cc0b9ba` 早于这项改动**，里面的 `busybox`、`ppp`、`samba4` 等还是旧版本，缺少一些安全补丁。
 
 ### 3. 当前版本实测情况
 
@@ -134,7 +145,10 @@ netsh interface ip set address "以太网 2" static 192.168.1.100 255.255.255.0 
   ```powershell
   wsl -u root -- bash scripts/wsl_build_f7005mv3.sh        # 编译阶段 1 过渡 initramfs.itb → firmware\
   wsl -u root -- bash scripts/wsl_build_f7005mv3_full.sh   # 编译高大全正式固件（无 iStore）→ firmware\
+  wsl -u root -- bash scripts/wsl_build_f7005mv3_lite.sh   # 编译桥接精简版 → firmware\lite\
   ```
+  Lite 需要包含 `CONFIG_ZTE_F7005MV3_LITE` 的 ZWRT-Mod 源码。脚本在 `firmware\lite\` 中生成 `zwrt-zte-zx279133-zte_f7005mv3-lite-squashfs-sysupgrade.bin`、对应的 `.manifest` 包清单和 `sha256sums`。这条命令不会替换一键刷机使用的 Full 固件。
+
   可选环境变量：`ZWRT_SRC`、`BUILD_DIR`、`BUILD_USER`、`JOBS`、`SKIP_DEPS=1`，详见 `scripts/wsl_build_common.sh`。
 - **极端情况 TTL 救回原厂**（3.3V USB-TTL，`115200 8N1`，严禁接 VCC，上电中断进 U-Boot）：
   ```text
