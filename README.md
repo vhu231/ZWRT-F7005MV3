@@ -2,7 +2,9 @@
 
 基于 [fxfall/ZWRT](https://github.com/fxfall/ZWRT)（ImmortalWrt `25.12-SNAPSHOT` + **Linux 7.3** + **ZFP V4.0 全栈硬件加速**），面向 **中国移动 ZTE ZXHN F7005MV3（HW V3.0，`vid=5`，ZX279133，256 MiB SPI-NAND，无 Wi-Fi 光猫）** 打造的**免拆机纯 Telnet 自动化全分区备份 + 两阶段安全刷机套件**，统一内置 **高大全版（不含 iStore）** 预编译固件与阶段 1 过渡 `initramfs.itb`。
 
-> 📦 **固件更新位置**：新固件在 **[ZWRT-Mod 的 Releases](https://github.com/vhu231/ZWRT-Mod/releases)** 发布（源码也在那里），并同步到本仓库的 [Releases](https://github.com/vhu231/ZWRT-F7005MV3/releases) 和 [`firmware/`](firmware) 目录，两边是同一份文件。`firmware/` 里现在是 [`v2026.12.22-9b4cc0b9ba`](https://github.com/vhu231/ZWRT-F7005MV3/releases/tag/v2026.12.22-9b4cc0b9ba)（Linux 7.3.10），更新内容和升级注意事项见[更新日志](changelog/v2026.12.22-9b4cc0b9ba.md)（所有版本在 [`changelog/`](changelog)），实测情况见[下文](#3-当前版本实测情况)。
+> 📦 **固件更新位置**　正式版固件在 **[ZWRT-Mod 的 Releases](https://github.com/vhu231/ZWRT-Mod/releases)** 发布（源码也在那里），并同步到本仓库的 [Releases](https://github.com/vhu231/ZWRT-F7005MV3/releases) 和 [`firmware/`](firmware) 目录，两边是同一份文件。`firmware/` 里现在是 [`v2026.12.22-9b4cc0b9ba`](https://github.com/vhu231/ZWRT-F7005MV3/releases/tag/v2026.12.22-9b4cc0b9ba)（Linux 7.3.10），更新内容和升级注意事项见[更新日志](changelog/v2026.12.22-9b4cc0b9ba.md)（所有版本在 [`changelog/`](changelog)），实测情况见[下文](#3-当前版本实测情况)。
+
+> **12 月 30 日测试版**　[Full 29.36 MiB / Lite 15.33 MiB](https://github.com/vhu231/ZWRT-F7005MV3/releases/tag/v2026.12.30-be86e0b9d7)，均未实机验证。Lite 用于手动配置光桥后由下级路由器拨号。限已安装 ZWRT、板名为 `zte,f7005mv3` 的移动版。切换版本类型前请看[验包记录和升级步骤](changelog/v2026.12.30-be86e0b9d7.md)。
 
 > ⚠️ **仅限中国移动 ZTE ZXHN F7005MV3（`vid=5`，原厂 `kernel1/2` 各 40 MiB，ZWRT `kernel @ 0x00700000` + `ubi @ 0x01700000`）使用！严禁跨机型（如 G7615AV5 / F7005TV3）刷写！**
 
@@ -30,7 +32,7 @@ Lite 不带 NAS、USB 存储、FTP、OpenVPN、Prism、FlowProxy、Lumen、行�
 
 一键刷机仍使用 Full。已运行 ZWRT 的机器可在 LuCI「系统 → 备份与升级」手动选择同机型的 Lite 镜像。切换 Full 和 Lite 前请备份配置，单独记下 PON 参数，切换时取消「保留配置」。在线更新只查找同版本类型的镜像。下方实测结果仅适用于表中指明的 Full 版本。
 
-Lite 测试版只在 [Releases](https://github.com/vhu231/ZWRT-F7005MV3/releases) 提供，`firmware/` 和一键刷机工具仍使用正式版 Full。首次切到 Lite 需要手动选择镜像。后续若要在更新页看到 Lite 测试版，请开启「包含测试版」。
+[当前 Lite 测试版](https://github.com/vhu231/ZWRT-F7005MV3/releases/tag/v2026.12.30-be86e0b9d7) 仅通过 Releases 提供，`firmware/` 和一键刷机工具仍用正式版 Full。12 月 22 日的旧版更新程序无法识别这批包的命名格式，首次升级需手动选择。后续要在新版更新页看到测试版，请开启「包含测试版」。
 
 **Full（完整版）**
 
