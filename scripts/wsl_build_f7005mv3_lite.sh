@@ -8,13 +8,20 @@ set -euo pipefail
 # Check both Kconfig's dependency resolution and what made it into the image.
 check_lite_packages() {
   local pkg
-  for pkg in base-files fwtool mtd ubi-utils nand-utils zte-core kmod-zte-npu \
-      kmod-zte-fnoffload kmod-zte-direct-ge kmod-zte-npu-pon zte-pon-tools \
+  local -a legacy=(kmod-zte-npu kmod-zte-fnoffload kmod-zte-direct-ge kmod-zte-npu-pon)
+  local -a nnp=(kmod-nnp nnp-firmware)
+  local -a required=("${legacy[@]}") excluded=("${nnp[@]}")
+  # Use the source tree to select the expected driver, not the result under test.
+  if [ -f "${BUILD_DIR:?}/package/kernel/nnp/Makefile" ]; then
+    required=("${nnp[@]}")
+    excluded=("${legacy[@]}")
+  fi
+  for pkg in base-files fwtool mtd ubi-utils nand-utils zte-core "${required[@]}" zte-pon-tools \
       ip-bridge netifd firewall4 dropbear uhttpd luci-mod-network luci-app-firewall \
       luci-app-zte-pon fwupdate luci-app-fwupdate; do
     grep -Fxq "$pkg" <<< "$1" || zwrt_die "F7005MV3 Lite is missing $pkg"
   done
-  for pkg in samba4-server samba4-libs autosamba vsftpd openvpn-openssl openvpn-easy-rsa \
+  for pkg in "${excluded[@]}" samba4-server samba4-libs autosamba vsftpd openvpn-openssl openvpn-easy-rsa \
       wireguard-tools luci-proto-wireguard luci-app-flowproxy luci-app-prism luci-app-lumen \
       zte-audit ddns-scripts miniupnpd-nftables vlmcsd luci-app-wol luci-app-diskman \
       luci-app-filetransfer luci-app-cifs-mount luci-app-zte-sqm sqm-npu-policy npu-qos \
@@ -58,7 +65,7 @@ CONFIG_PACKAGE_luci-app-fwupdate=y
 CONFIG_PACKAGE_luci-i18n-fwupdate-zh-cn=y
 CONFIG_PACKAGE_zram-swap=y
 
-# Keep kmod-wireguard as a dependency of kmod-zte-fnoffload.
+# Allow the selected data path to retain its kernel dependencies.
 # CONFIG_PACKAGE_luci-app-zte-sqm is not set
 # CONFIG_PACKAGE_luci-i18n-zte-sqm-zh-cn is not set
 # CONFIG_PACKAGE_sqm-npu-policy is not set
